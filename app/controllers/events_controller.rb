@@ -3,11 +3,13 @@ class EventsController < ApplicationController
   before_action :set_event, only: [:show]
   
   def index
-    @events = Event.includes(:creator).order(date: :asc)
+    @events = Event.includes(:creator, :attendees).order(date: :asc)
   end
 
   def show
-    # @event set by before_action
+    # Load attendees for display
+    @attendees = @event.attendees.includes(:attendances)
+    @user_attendance = current_user&.attendances&.find_by(attended_event: @event)
   end
 
   def new

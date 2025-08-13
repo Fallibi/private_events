@@ -10,9 +10,5 @@ class CreateAttendances < ActiveRecord::Migration[8.0]
     # Prevent duplicate attendances
     add_index :attendances, [:attendee_id, :attended_event_id], unique: true, 
               name: 'index_attendances_on_attendee_and_event'
-              
-    # Performance indexes
-    add_index :attendances, :attendee_id
-    add_index :attendances, :attended_event_id
   end
 end

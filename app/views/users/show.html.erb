@@ -1,42 +1,70 @@
 <h1><%= @user.display_name %>'s Profile</h1>
 
 <div class="row">
-  <div class="col-12">
+  <div class="col-md-6">
     <h3>Created Events (<%= @created_events.count %>)</h3>
     
     <% if @created_events.any? %>
-      <div class="row">
-        <% @created_events.each do |event| %>
-          <div class="col-md-6 mb-3">
-            <div class="card">
-              <div class="card-body">
-                <h5 class="card-title">
-                  <%= link_to event.title, event_path(event), class: "text-decoration-none" %>
-                  <% if event.private? %>
-                    <span class="badge bg-warning text-dark">Private</span>
-                  <% end %>
-                </h5>
-                <h6 class="card-subtitle mb-2 text-muted">
-                  <%= event.date.strftime("%B %d, %Y") %> • <%= event.location %>
-                </h6>
-                <p class="card-text">
-                  <%= truncate(event.description, length: 80) if event.description.present? %>
-                </p>
-              </div>
-            </div>
+      <% @created_events.each do |event| %>
+        <div class="card mb-3">
+          <div class="card-body">
+            <h5 class="card-title">
+              <%= link_to event.title, event_path(event), class: "text-decoration-none" %>
+              <% if event.private? %>
+                <span class="badge bg-warning text-dark">Private</span>
+              <% end %>
+            </h5>
+            <p class="card-text">
+              <small class="text-muted">
+                <%= event.date.strftime("%B %d, %Y") %> • <%= event.location %>
+                <br><i class="bi bi-people"></i> <%= event.attendee_count %> attending
+              </small>
+            </p>
           </div>
-        <% end %>
-      </div>
+        </div>
+      <% end %>
     <% else %>
       <div class="alert alert-light">
-        <p class="mb-0">
-          <% if @user == current_user %>
-            You haven't created any events yet. 
-            <%= link_to "Create your first event!", new_event_path, class: "alert-link" %>
-          <% else %>
-            This user hasn't created any events yet.
-          <% end %>
-        </p>
+        <% if @user == current_user %>
+          You haven't created any events yet. 
+          <%= link_to "Create your first event!", new_event_path, class: "alert-link" %>
+        <% else %>
+          This user hasn't created any events yet.
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+  
+  <div class="col-md-6">
+    <h3>Attending Events (<%= @user.attended_events.count %>)</h3>
+    
+    <% if @user.attended_events.any? %>
+      <% @user.attended_events.includes(:creator).each do |event| %>
+        <div class="card mb-3">
+          <div class="card-body">
+            <h5 class="card-title">
+              <%= link_to event.title, event_path(event), class: "text-decoration-none" %>
+              <% if event.private? %>
+                <span class="badge bg-warning text-dark">Private</span>
+              <% end %>
+            </h5>
+            <p class="card-text">
+              <small class="text-muted">
+                <%= event.date.strftime("%B %d, %Y") %> • <%= event.location %>
+                <br>Created by <%= event.creator.display_name %>
+              </small>
+            </p>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="alert alert-light">
+        <% if @user == current_user %>
+          You're not attending any events yet.
+          <%= link_to "Browse events", root_path, class: "alert-link" %>
+        <% else %>
+          This user isn't attending any events yet.
+        <% end %>
       </div>
     <% end %>
   </div>

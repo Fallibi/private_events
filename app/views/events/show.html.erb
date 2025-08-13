@@ -34,11 +34,35 @@
     <div class="mb-4">
       <h5>Event Creator</h5>
       <p>
-        <%= link_to @event.creator.display_name, user_path(@event.creator), class: "text-decoration-none" %>
+        <%= link_to @event.creator.display_name, user_path(@event.creator), 
+                    class: "text-decoration-none" %>
         <small class="text-muted">
           (Created <%= time_ago_in_words(@event.created_at) %> ago)
         </small>
       </p>
+    </div>
+
+    <!-- Attendees List -->
+    <div class="mb-4">
+      <h5>Attendees (<%= @attendees.count %>)</h5>
+      <% if @attendees.any? %>
+        <div class="row">
+          <% @attendees.each do |attendee| %>
+            <div class="col-md-4 mb-2">
+              <div class="d-flex align-items-center">
+                <div class="bg-primary rounded-circle text-white d-flex align-items-center justify-content-center me-2" 
+                     style="width: 32px; height: 32px; font-size: 14px;">
+                  <%= attendee.display_name.first %>
+                </div>
+                <%= link_to attendee.display_name, user_path(attendee), 
+                           class: "text-decoration-none" %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-muted">No one is attending yet.</p>
+      <% end %>
     </div>
   </div>
   
@@ -51,12 +75,34 @@
           <li><strong>Location:</strong> <%= @event.location %></li>
           <li><strong>Type:</strong> <%= @event.private? ? "Private" : "Public" %></li>
           <li><strong>Creator:</strong> <%= @event.creator.display_name %></li>
+          <li><strong>Attendees:</strong> <%= @event.attendee_count %></li>
         </ul>
         
-        <!-- Attendance functionality will be added in Phase 4 -->
-        <div class="alert alert-info">
-          <small>Attendance features coming in Phase 4!</small>
-        </div>
+        <!-- Attendance Actions -->
+        <% if user_signed_in? %>
+          <hr>
+          <% if current_user == @event.creator %>
+            <div class="alert alert-info">
+              <small><i class="bi bi-info-circle"></i> You created this event</small>
+            </div>
+          <% elsif @user_attendance %>
+            <!-- User is attending - show unattend button -->
+            <%= form_with model: [@event, @user_attendance], method: :delete, 
+                         class: "d-grid" do |form| %>
+              <%= form.submit "Leave Event", class: "btn btn-outline-danger",
+                             data: { turbo_confirm: "Are you sure you want to leave this event?" } %>
+            <% end %>
+          <% else %>
+            <!-- User is not attending - show attend button -->
+            <%= form_with model: [@event, Attendance.new], class: "d-grid" do |form| %>
+              <%= form.submit "Attend Event", class: "btn btn-primary" %>
+            <% end %>
+          <% end %>
+        <% else %>
+          <div class="alert alert-light">
+            <%= link_to "Sign in to attend", new_user_session_path, class: "btn btn-outline-primary" %>
+          </div>
+        <% end %>
       </div>
     </div>
   </div>

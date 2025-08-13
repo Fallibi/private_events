@@ -25,9 +25,15 @@
             <p class="card-text">
               <%= truncate(event.description, length: 100) if event.description.present? %>
             </p>
-            <small class="text-muted">
-              Created by <%= link_to event.creator.display_name, user_path(event.creator), class: "text-decoration-none" %>
-            </small>
+            <div class="d-flex justify-content-between align-items-center">
+              <small class="text-muted">
+                Created by <%= link_to event.creator.display_name, user_path(event.creator), 
+                                      class: "text-decoration-none" %>
+              </small>
+              <small class="text-success">
+                <i class="bi bi-people"></i> <%= event.attendee_count %> attending
+              </small>
+            </div>
           </div>
         </div>
       </div>
