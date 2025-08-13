@@ -1,0 +1,17 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1>All Events</h1>
+  <% if user_signed_in? %>
+    <%= link_to "Create New Event", new_event_path, class: "btn btn-primary" %>
+  <% end %>
+</div>
+
+<div class="row">
+  <div class="col-12">
+    <div class="alert alert-info">
+      <h4>Welcome to Private Events!</h4>
+      <p>Event functionality will be implemented in Phase 3.</p>
+      <p>For now, you can sign up, sign in, and navigate around.</p>
+    </div>
+  </div>
+</div>
+

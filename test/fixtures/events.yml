@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  title: MyString
+  description: MyText
+  location: MyString
+  date: 2025-08-13
+  private: false
+  creator: one
+
+two:
+  title: MyString
+  description: MyText
+  location: MyString
+  date: 2025-08-13
+  private: false
+  creator: two
