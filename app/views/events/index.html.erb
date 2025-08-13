@@ -6,12 +6,44 @@
 </div>
 
 <div class="row">
-  <div class="col-12">
-    <div class="alert alert-info">
-      <h4>Welcome to Private Events!</h4>
-      <p>Event functionality will be implemented in Phase 3.</p>
-      <p>For now, you can sign up, sign in, and navigate around.</p>
+  <% if @events.any? %>
+    <% @events.each do |event| %>
+      <div class="col-md-6 mb-4">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">
+              <%= link_to event.title, event_path(event), class: "text-decoration-none" %>
+              <% if event.private? %>
+                <span class="badge bg-warning text-dark">Private</span>
+              <% else %>
+                <span class="badge bg-success">Public</span>
+              <% end %>
+            </h5>
+            <h6 class="card-subtitle mb-2 text-muted">
+              <%= event.date.strftime("%B %d, %Y") %> • <%= event.location %>
+            </h6>
+            <p class="card-text">
+              <%= truncate(event.description, length: 100) if event.description.present? %>
+            </p>
+            <small class="text-muted">
+              Created by <%= link_to event.creator.display_name, user_path(event.creator), class: "text-decoration-none" %>
+            </small>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="col-12">
+      <div class="alert alert-info text-center">
+        <h4>No events yet!</h4>
+        <p>Be the first to create an event.</p>
+        <% if user_signed_in? %>
+          <%= link_to "Create First Event", new_event_path, class: "btn btn-primary" %>
+        <% else %>
+          <%= link_to "Sign Up to Create Events", new_user_registration_path, class: "btn btn-outline-primary" %>
+        <% end %>
+      </div>
     </div>
-  </div>
+  <% end %>
 </div>
 

@@ -1,6 +1,53 @@
 <h1>Create New Event</h1>
 
-<div class="alert alert-info">
-  <p>Event creation form will be implemented in Phase 3!</p>
-  <%= link_to "Back to Events", root_path, class: "btn btn-secondary" %>
-</div>
+<%= form_with model: @event, class: "row g-3" do |form| %>
+  <% if @event.errors.any? %>
+    <div class="col-12">
+      <div class="alert alert-danger">
+        <h6><%= pluralize(@event.errors.count, "error") %> prohibited this event from being saved:</h6>
+        <ul class="mb-0">
+          <% @event.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="col-md-8">
+    <%= form.label :title, class: "form-label" %>
+    <%= form.text_field :title, class: "form-control", placeholder: "My Awesome Event" %>
+  </div>
+  
+  <div class="col-md-4">
+    <%= form.label :date, class: "form-label" %>
+    <%= form.date_field :date, class: "form-control", value: Date.tomorrow %>
+  </div>
+
+  <div class="col-12">
+    <%= form.label :location, class: "form-label" %>
+    <%= form.text_field :location, class: "form-control", placeholder: "123 Main St, City, State" %>
+  </div>
+
+  <div class="col-12">
+    <%= form.label :description, class: "form-label" %>
+    <%= form.text_area :description, class: "form-control", rows: 4, 
+                       placeholder: "Tell people what this event is about..." %>
+  </div>
+
+  <div class="col-12">
+    <div class="form-check">
+      <%= form.check_box :private, class: "form-check-input", checked: true %>
+      <%= form.label :private, "Make this event private (only invited users can attend)", 
+                     class: "form-check-label" %>
+      <small class="form-text text-muted d-block">
+        Private events require invitations. You can change this later.
+      </small>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <%= form.submit "Create Event", class: "btn btn-primary" %>
+    <%= link_to "Cancel", root_path, class: "btn btn-secondary" %>
+  </div>
+<% end %>
