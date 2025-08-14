@@ -64,6 +64,60 @@
         <p class="text-muted">No one is attending yet.</p>
       <% end %>
     </div>
+
+    <!-- Invitations Management (Creator Only) -->
+    <% if @event.private? && current_user == @event.creator %>
+      <div class="mb-4">
+        <h5>Manage Invitations</h5>
+        
+        <!-- Send New Invitation -->
+        <div class="card">
+          <div class="card-body">
+            <h6 class="card-title">Invite Someone</h6>
+            <%= form_with model: [@event, @new_invitation], class: "row g-2" do |form| %>
+              <div class="col-8">
+                <%= form.email_field :invitee_email, class: "form-control", 
+                                    placeholder: "Enter email address", required: true %>
+              </div>
+              <div class="col-4">
+                <%= form.submit "Send Invite", class: "btn btn-outline-primary btn-sm w-100" %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+        
+        <!-- Current Invitations -->
+        <% if @invitees.any? %>
+          <div class="mt-3">
+            <h6>Invited Users (<%= @invitees.count %>)</h6>
+            <% @invitees.each do |invitee| %>
+              <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                <div class="d-flex align-items-center">
+                  <div class="bg-secondary rounded-circle text-white d-flex align-items-center justify-content-center me-2" 
+                       style="width: 24px; height: 24px; font-size: 12px;">
+                    <%= invitee.display_name.first %>
+                  </div>
+                  <%= link_to invitee.display_name, user_path(invitee), 
+                             class: "text-decoration-none" %>
+                  <% if @event.attendees.include?(invitee) %>
+                    <span class="badge bg-success ms-2">Attending</span>
+                  <% else %>
+                    <span class="badge bg-secondary ms-2">Invited</span>
+                  <% end %>
+                </div>
+                <%= form_with model: [@event, @event.invitations.find_by(invitee: invitee)], 
+                             method: :delete, class: "d-inline" do |form| %>
+                  <%= form.submit "Remove", class: "btn btn-outline-danger btn-sm",
+                                 data: { turbo_confirm: "Remove #{invitee.display_name}'s invitation?" } %>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="text-muted mt-2">No invitations sent yet.</p>
+        <% end %>
+      </div>
+    <% end %>
   </div>
   
   <div class="col-lg-4">
@@ -76,6 +130,9 @@
           <li><strong>Type:</strong> <%= @event.private? ? "Private" : "Public" %></li>
           <li><strong>Creator:</strong> <%= @event.creator.display_name %></li>
           <li><strong>Attendees:</strong> <%= @event.attendee_count %></li>
+          <% if @event.private? %>
+            <li><strong>Invitations:</strong> <%= @event.invitation_count %></li>
+          <% end %>
         </ul>
         
         <!-- Attendance Actions -->
@@ -86,14 +143,19 @@
               <small><i class="bi bi-info-circle"></i> You created this event</small>
             </div>
           <% elsif @user_attendance %>
-            <!-- User is attending - show unattend button -->
+            <!-- User is attending -->
             <%= form_with model: [@event, @user_attendance], method: :delete, 
                          class: "d-grid" do |form| %>
               <%= form.submit "Leave Event", class: "btn btn-outline-danger",
                              data: { turbo_confirm: "Are you sure you want to leave this event?" } %>
             <% end %>
+          <% elsif @event.private? && !current_user.invited_to?(@event) %>
+            <!-- Private event, user not invited -->
+            <div class="alert alert-warning">
+              <small><i class="bi bi-lock"></i> This is a private event. You need an invitation to attend.</small>
+            </div>
           <% else %>
-            <!-- User is not attending - show attend button -->
+            <!-- User can attend (public event or invited to private event) -->
             <%= form_with model: [@event, Attendance.new], class: "d-grid" do |form| %>
               <%= form.submit "Attend Event", class: "btn btn-primary" %>
             <% end %>

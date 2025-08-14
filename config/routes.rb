@@ -3,8 +3,8 @@ Rails.application.routes.draw do
   root 'events#index'
   
   resources :events, only: [:index, :show, :new, :create] do
-    # Nested routes for attendances
     resources :attendances, only: [:create, :destroy]
+    resources :invitations, only: [:create, :destroy]
   end
   
   resources :users, only: [:show]

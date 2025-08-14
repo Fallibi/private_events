@@ -1,55 +1,93 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
-  <h1>All Events</h1>
+  <h1>Events</h1>
   <% if user_signed_in? %>
     <%= link_to "Create New Event", new_event_path, class: "btn btn-primary" %>
   <% end %>
 </div>
 
-<div class="row">
-  <% if @events.any? %>
-    <% @events.each do |event| %>
-      <div class="col-md-6 mb-4">
-        <div class="card">
-          <div class="card-body">
-            <h5 class="card-title">
-              <%= link_to event.title, event_path(event), class: "text-decoration-none" %>
-              <% if event.private? %>
-                <span class="badge bg-warning text-dark">Private</span>
-              <% else %>
-                <span class="badge bg-success">Public</span>
-              <% end %>
-            </h5>
-            <h6 class="card-subtitle mb-2 text-muted">
-              <%= event.date.strftime("%B %d, %Y") %> • <%= event.location %>
-            </h6>
-            <p class="card-text">
-              <%= truncate(event.description, length: 100) if event.description.present? %>
-            </p>
-            <div class="d-flex justify-content-between align-items-center">
-              <small class="text-muted">
-                Created by <%= link_to event.creator.display_name, user_path(event.creator), 
-                                      class: "text-decoration-none" %>
-              </small>
-              <small class="text-success">
-                <i class="bi bi-people"></i> <%= event.attendee_count %> attending
-              </small>
+<!-- Upcoming Events -->
+<div class="mb-5">
+  <h3>Upcoming Events</h3>
+  <div class="row">
+    <% upcoming_events = @events.select(&:upcoming?) %>
+    <% if upcoming_events.any? %>
+      <% upcoming_events.each do |event| %>
+        <div class="col-md-6 mb-4">
+          <div class="card">
+            <div class="card-body">
+              <h5 class="card-title">
+                <%= link_to event.title, event_path(event), class: "text-decoration-none" %>
+                <% if event.private? %>
+                  <span class="badge bg-warning text-dark">Private</span>
+                <% else %>
+                  <span class="badge bg-success">Public</span>
+                <% end %>
+                <% if user_signed_in? && current_user.attending?(event) %>
+                  <span class="badge bg-info">You're attending</span>
+                <% end %>
+              </h5>
+              <h6 class="card-subtitle mb-2 text-muted">
+                <%= event.date.strftime("%B %d, %Y") %> • <%= event.location %>
+              </h6>
+              <p class="card-text">
+                <%= truncate(event.description, length: 100) if event.description.present? %>
+              </p>
+              <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">
+                  Created by <%= link_to event.creator.display_name, user_path(event.creator), 
+                                        class: "text-decoration-none" %>
+                </small>
+                <small class="text-success">
+                  <i class="bi bi-people"></i> <%= event.attendee_count %> attending
+                </small>
+              </div>
             </div>
           </div>
         </div>
+      <% end %>
+    <% else %>
+      <div class="col-12">
+        <div class="alert alert-light">No upcoming events.</div>
       </div>
     <% end %>
-  <% else %>
-    <div class="col-12">
-      <div class="alert alert-info text-center">
-        <h4>No events yet!</h4>
-        <p>Be the first to create an event.</p>
-        <% if user_signed_in? %>
-          <%= link_to "Create First Event", new_event_path, class: "btn btn-primary" %>
-        <% else %>
-          <%= link_to "Sign Up to Create Events", new_user_registration_path, class: "btn btn-outline-primary" %>
-        <% end %>
-      </div>
-    </div>
-  <% end %>
+  </div>
 </div>
 
+<!-- Past Events -->
+<div class="mb-5">
+  <h3>Past Events</h3>
+  <div class="row">
+    <% past_events = @events.select(&:past?) %>
+    <% if past_events.any? %>
+      <% past_events.each do |event| %>
+        <div class="col-md-6 mb-4">
+          <div class="card border-secondary">
+            <div class="card-body">
+              <h5 class="card-title text-muted">
+                <%= link_to event.title, event_path(event), class: "text-decoration-none text-muted" %>
+                <% if event.private? %>
+                  <span class="badge bg-secondary">Private</span>
+                <% end %>
+              </h5>
+              <h6 class="card-subtitle mb-2 text-muted">
+                <%= event.date.strftime("%B %d, %Y") %> • <%= event.location %>
+              </h6>
+              <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">
+                  Created by <%= event.creator.display_name %>
+                </small>
+                <small class="text-muted">
+                  <i class="bi bi-people"></i> <%= event.attendee_count %> attended
+                </small>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="col-12">
+        <div class="alert alert-light">No past events.</div>
+      </div>
+    <% end %>
+  </div>
+</div>

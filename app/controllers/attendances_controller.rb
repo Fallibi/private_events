@@ -1,6 +1,7 @@
 class AttendancesController < ApplicationController
   before_action :authenticate_user!
   before_action :set_event
+  before_action :authorize_attendance!
   
   def create
     @attendance = @event.attendances.build(attendee: current_user)
@@ -26,5 +27,12 @@ class AttendancesController < ApplicationController
   
   def set_event
     @event = Event.find(params[:event_id])
+  end
+  
+  def authorize_attendance!
+    # Check if user can access this event for attendance
+    unless @event.viewable_by?(current_user)
+      redirect_to root_path, alert: "You don't have permission to attend this private event."
+    end
   end
 end
